@@ -1,0 +1,126 @@
+<style>
+  /* Container */
+  .product-features {
+    display: flex;
+    flex-direction: column;
+    gap: 4rem;
+    margin: 4rem 0;
+    width: 100%;
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 0 1rem; /* Small padding on mobile */
+  }
+
+  /* Row */
+  .feature-row {
+    display: flex;
+    flex-wrap: wrap; /* Allow wrap on smaller screens */
+    align-items: center;
+    gap: 2rem;
+    width: 100%;
+  }
+
+  /* Reverse row for odd elements */
+  .feature-row.reverse {
+    flex-direction: row-reverse;
+  }
+
+  /* Image */
+  .feature-image {
+    flex: 1 1 45%; /* Flexible width with min 45% */
+  }
+  .feature-image img {
+    width: 100%;
+    height: auto; /* Maintain aspect ratio */
+    border-radius: 8px;
+    object-fit: cover;
+  }
+
+  /* Content */
+  .feature-content {
+    flex: 1 1 50%; /* Flexible width */
+  }
+  .feature-content h3 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+    color: #222;
+  }
+  .feature-description {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #555;
+  }
+
+  /* Section Heading */
+  .product-features h2,
+  .product-features h3.section-title {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    text-align: center;
+    color: #222;
+    margin-bottom: 2rem;
+    position: relative;
+  }
+
+  .product-features h2::after,
+  .product-features h3.section-title::after {
+    content: '';
+    display: block;
+    width: 60px;
+    height: 3px;
+    background-color: #f05a28;
+    margin: 8px auto 0;
+    border-radius: 2px;
+  }
+
+  /* Responsive */
+  @media (max-width: 992px) {
+    .feature-row {
+      flex-direction: column !important;
+      text-align: center;
+    }
+    .feature-image,
+    .feature-content {
+      flex: 1 1 100%;
+    }
+    .feature-image img {
+      max-width: 100%;
+      height: auto;
+    }
+    .feature-content h3 {
+      font-size: 1.5rem;
+    }
+  }
+</style>
+
+{% if product.metafields.custom.product_features %}
+        {% assign features = product.metafields.custom.product_features.value | parse_json %}
+        <section class="product-features">
+          <h2>Product Features</h2>
+          <!-- Section heading -->
+          {% for feature in features %}
+            {% assign row_index = forloop.index0 | modulo: 2 %}
+            <div class="feature-row {% if row_index == 1 %}reverse{% endif %}">
+              {% if feature.image %}
+                <div class="feature-image">
+                  <img src="{{ feature.image | image_url: width: 800 }}" alt="{{ feature.title }}">
+                </div>
+              {% endif %}
+
+              <div class="feature-content">
+                {% if feature.title %}
+                  <h3>{{ feature.title }}</h3>
+                {% endif %}
+                {% if feature.description %}
+                  <div class="feature-description">
+                    {{ feature.description | metafield_tag }}
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </section>
+      {% endif %}
